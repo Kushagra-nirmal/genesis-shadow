@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+dist/
+build/
+*.db
+*.db.bak
+*_bak
+*.bak
+*.log
+.pytest_cache/
+agent_config.json
