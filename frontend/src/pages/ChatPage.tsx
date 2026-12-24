@@ -88,7 +88,7 @@ export const ChatPage: React.FC = () => {
         setStoreConversationHistory(convOrId.opt_in_context ?? convOrId.store_messages ?? false);
         setErrorMessage(null);
       } else {
-        const conv = await chatService.getConversation(convOrId);
+        const conv = await chatService.getConversation(convOrId as string | number);
         setActiveConv(conv);
         setMessages(conv.messages || []);
         setStoreConversationHistory(conv.opt_in_context ?? conv.store_messages ?? false);

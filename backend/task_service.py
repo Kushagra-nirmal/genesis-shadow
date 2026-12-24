@@ -63,6 +63,24 @@ FORBIDDEN_SHELL_COMMANDS = {
 }
 
 
+WINDOWS_DRIVE_PATTERN = re.compile(r"^[A-Za-z]:")
+
+
+def _reject_foreign_windows_path(raw_path: str) -> None:
+    """
+    On non-Windows hosts, Path() treats 'C:\\Windows\\System32' or a UNC path
+    as a harmless relative filename inside the workspace, which would bypass
+    the boundary check below. Reject such paths outright when not on Windows;
+    on Windows they resolve as absolute paths and are boundary-checked.
+    """
+    clean = (raw_path or "").strip()
+    if os.name != "nt" and (WINDOWS_DRIVE_PATTERN.match(clean) or clean.startswith("\\\\")):
+        raise ValueError(
+            f"Access denied: '{raw_path}' is a Windows absolute path and cannot be "
+            "verified against authorized folders on this operating system."
+        )
+
+
 def get_workspace_dir() -> Path:
     """Returns the validated workspace directory, creating it if needed."""
     workspace = Path(os.getenv("GENESIS_WORKSPACE_DIR", DEFAULT_WORKSPACE_DIR)).resolve()
@@ -77,6 +95,7 @@ def validate_file_path_security(raw_path: str) -> str:
     """
     if not raw_path or not raw_path.strip():
         raise ValueError("file_path cannot be blank")
+    _reject_foreign_windows_path(raw_path)
 
     # Reject traversal tokens
     if ".." in raw_path or raw_path.startswith("/") or (len(raw_path) > 1 and raw_path[1] == ":"):
@@ -112,6 +131,7 @@ def validate_folder_path_security(raw_path: str) -> str:
         raise ValueError("folder_path cannot be blank")
     if ".." in clean:
         raise ValueError("Path traversal forbidden: '..' is not allowed in folder_path.")
+    _reject_foreign_windows_path(clean)
 
     workspace = get_workspace_dir()
     candidate = (workspace / clean).resolve()

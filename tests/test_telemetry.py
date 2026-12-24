@@ -66,6 +66,7 @@ def test_db(tmp_path):
     engine.dispose()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Uses native Win32 telemetry collector (ctypes.windll); Windows only")
 def test_native_windows_telemetry_collector_diagnostics():
     """Verifies that the native user-space Windows collector produces valid, bounded diagnostic data."""
     snap = collect_system_snapshot(device_id="win-test-dev")
@@ -94,6 +95,7 @@ def test_native_windows_telemetry_collector_diagnostics():
             assert 0 <= bat["percent"] <= 100
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Uses native Win32 telemetry collector (ctypes.windll); Windows only")
 def test_submit_telemetry_unregistered_device(test_db):
     """Submitting a snapshot for an unregistered device returns HTTP 404."""
     client = TestClient(app)
@@ -105,6 +107,7 @@ def test_submit_telemetry_unregistered_device(test_db):
     assert "is not registered" in res.json()["detail"]
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Uses native Win32 telemetry collector (ctypes.windll); Windows only")
 def test_submit_telemetry_mismatched_device_id(test_db):
     """Device ID in path differing from body returns HTTP 400."""
     client = TestClient(app)
@@ -117,6 +120,7 @@ def test_submit_telemetry_mismatched_device_id(test_db):
     assert "Mismatched device_id" in res.json()["detail"]
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Uses native Win32 telemetry collector (ctypes.windll); Windows only")
 def test_submit_telemetry_extra_fields_rejected(test_db):
     """Schema rejects unexpected injected fields (extra='forbid')."""
     client = TestClient(app)
@@ -130,6 +134,7 @@ def test_submit_telemetry_extra_fields_rejected(test_db):
     assert res.status_code == 400
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Uses native Win32 telemetry collector (ctypes.windll); Windows only")
 def test_submit_and_retrieve_telemetry_and_audit(test_db):
     """Verifies end-to-end ingestion, retrieval, and audit ledger entry."""
     client = TestClient(app)

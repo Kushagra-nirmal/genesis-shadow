@@ -10,6 +10,7 @@ Hardened Transaction Architecture:
 """
 
 import uuid
+from typing import Optional
 from fastapi import HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session

@@ -14,4 +14,7 @@ build/
 *.bak
 *.log
 .pytest_cache/
+.pytest_temp/
 agent_config.json
+windows-agent/agent_config.json
+*agent_config.json*
