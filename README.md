@@ -1,5 +1,7 @@
 # Genesis Shadow
 
+[![CI](https://github.com/Kushagra-nirmal/genesis-shadow/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra-nirmal/genesis-shadow/actions/workflows/ci.yml)
+
 Genesis Shadow is a personal AI assistant that runs locally on your own machine and coordinates your devices under strict user supervision. It has a FastAPI backend (the central hub and Approval Gateway), a non-privileged Windows telemetry agent, and a React + TypeScript web frontend.
 
 The project is local-first by design: the backend binds to loopback (`127.0.0.1`), chat history is stored only if you opt in, long-term memories are saved only on your explicit request, and the local LLM client talks only to a loopback Ollama instance — there is no cloud fallback.
@@ -165,9 +167,17 @@ npm test
 
 ## 📸 Screenshots
 
-Screenshots coming soon.
 
 ---
+
+
+## Screenshots
+
+| Dashboard | Security Center | AI Chat |
+|---|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Security Center](docs/screenshots/security.png) | ![AI Chat](docs/screenshots/chat.png) |
+
+_Real screenshots: React frontend unlocked against the local FastAPI backend (loopback only, demo token, no real data)._
 
 ## 🗺️ Status & Roadmap
 

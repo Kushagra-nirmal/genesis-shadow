@@ -42,6 +42,37 @@ from schemas import (
 )
 
 
+
+# --- Production DB isolation snapshot -------------------------------------
+# Captured at import time, before any test in this module runs. The final
+# test in this file asserts the production database is byte-for-byte the
+# same state afterwards, proving lifecycle tests only touch their disposable
+# tmp DB. This works on any machine: a fresh clone may have no genesis.db
+# at all, and a developer machine may have real audit history — either way
+# the counts must be unchanged, never hardcoded to one machine's data.
+_PROD_DB_PATH = BACKEND_DIR / "genesis.db"
+
+
+def _prod_db_state():
+    """(exists, audit_count, memory_count) for the production DB, read-only."""
+    if not _PROD_DB_PATH.exists():
+        return (False, 0, 0)
+    con = sqlite3.connect(f"file:{_PROD_DB_PATH}?mode=ro", uri=True)
+    try:
+        cur = con.cursor()
+        tables = {row[0] for row in cur.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        audits = (cur.execute("SELECT COUNT(*) FROM approval_audits").fetchone()[0]
+                  if "approval_audits" in tables else 0)
+        memories = (cur.execute("SELECT COUNT(*) FROM personal_memories").fetchone()[0]
+                    if "personal_memories" in tables else 0)
+        return (True, audits, memories)
+    finally:
+        con.close()
+
+
+_PROD_DB_STATE_BEFORE = _prod_db_state()
+
 @pytest.fixture
 def db(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'memory_lifecycle.db'}", connect_args={"check_same_thread": False})
@@ -580,15 +611,12 @@ def test_api_extra_fields_rejected_by_schemas(api_client):
 
 
 def test_production_database_isolation_during_lifecycle_tests():
-    """Asserts production genesis.db remains untouched with 23 audits and 0 memories."""
-    db_path = Path(__file__).resolve().parent.parent / "backend" / "genesis.db"
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    try:
-        cur = con.cursor()
-        audit_count = cur.execute("SELECT COUNT(*) FROM approval_audits;").fetchone()[0]
-        memory_count = cur.execute("SELECT COUNT(*) FROM personal_memories;").fetchone()[0]
-        assert audit_count >= 23
-        assert memory_count == 0
-    finally:
-        con.close()
+    """Lifecycle tests must not touch the production genesis.db.
+
+    Compares the production DB state (existence + audit/memory row counts)
+    against the snapshot taken before this module's tests ran. Exact
+    equality — stronger than any hardcoded count, and valid on a fresh
+    clone (no DB yet) as well as on a machine with real history.
+    """
+    assert _prod_db_state() == _PROD_DB_STATE_BEFORE
 

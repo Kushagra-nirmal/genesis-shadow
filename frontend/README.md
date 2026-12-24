@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Genesis Shadow — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite web UI for Genesis Shadow, the local-first personal
+AI assistant. It talks only to the local FastAPI backend (Approval Gateway) on
+loopback (`127.0.0.1:8000`).
 
-Currently, two official plugins are available:
+## Pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dashboard** — system overview, hardware telemetry, memory/task/approval counts
+- **AI Chat** — chat with the local LLM (via the backend)
+- **Memory Center** — staged/approved long-term memories
+- **Task Manager** — task plans and their steps
+- **Devices & Telemetry** — registered devices and telemetry snapshots
+- **Security Center** — approval decisions and the immutable audit trail
+- **Settings** — local preferences
 
-## React Compiler
+## Security notes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- The API bearer token is kept **only in React memory** for the session —
+  never in local storage, cookies, or on disk. Reloading the page locks the
+  interface again.
+- Every device-changing action still needs explicit approval through the
+  backend Approval Gateway; the UI cannot bypass it.
 
-## Expanding the Oxlint configuration
+## Develop
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev      # Vite dev server
+npm test         # Vitest suite
+npm run build    # type-check + production build into dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Start the backend first (see the repository root README) and unlock the UI
+with the same `GENESIS_API_TOKEN` the backend was started with.
