@@ -11,6 +11,7 @@ Provides:
 """
 
 import os
+import tempfile
 from pathlib import Path
 import sys
 import pytest
@@ -24,6 +25,7 @@ SYNTHETIC_TEST_TOKEN = "synthetic-test-token-at-least-32-chars-long-sec41"
 
 # Ensure environment variable is set before any modules import config
 os.environ["GENESIS_API_TOKEN"] = SYNTHETIC_TEST_TOKEN
+os.environ.setdefault("GENESIS_DB_PATH", str(Path(tempfile.mkdtemp(prefix="genesis-test-")) / "genesis-test.db"))
 os.environ["GENESIS_HOST"] = "127.0.0.1"
 os.environ["GENESIS_PORT"] = "8000"
 
@@ -38,16 +40,12 @@ def _auth_aware_request(self, method, url, **kwargs):
     elif isinstance(headers, dict):
         headers = dict(headers)
     else:
-        # In case headers is a list/tuple of pairs
         headers = dict(headers)
-
-    # Check for explicit unauthenticated signal from negative security tests
     if "X-Unauthenticated" in headers:
         headers.pop("X-Unauthenticated", None)
     elif "Authorization" not in headers and "authorization" not in headers:
         token = os.environ.get("GENESIS_API_TOKEN", SYNTHETIC_TEST_TOKEN)
         headers["Authorization"] = f"Bearer {token}"
-
     kwargs["headers"] = headers
     return _orig_request(self, method, url, **kwargs)
 
